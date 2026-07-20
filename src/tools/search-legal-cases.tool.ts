@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { mcpServer } from "../server/mcp.server";
 import { LegalResearchService } from "../services/legal-research.service";
+import { logger } from "../utils/logger";
 
 const service = new LegalResearchService();
 
@@ -17,9 +18,22 @@ mcpServer.registerTool(
   },
 
   async ({ query }) => {
-    console.log("QUERY VALUE:", query);
-    console.log("QUERY TYPE:", typeof query);
+    logger.info(
+      { service: "MCPTool", tool: "search_legal_cases", input: query },
+      "→ MCPTool: received search_legal_cases invocation with user input"
+    );
+
     const result = await service.research(query);
+
+    logger.info(
+      {
+        service: "MCPTool",
+        tool: "search_legal_cases",
+        documentCount: result.results.documents.length,
+        executionTimeMs: result.metadata.executionTimeMs,
+      },
+      "← MCPTool: sending response back to MCP client"
+    );
 
     return {
       content: [

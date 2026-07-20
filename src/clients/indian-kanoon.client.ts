@@ -1,4 +1,5 @@
 import { env } from "../config/env";
+import { logger } from "../utils/logger";
 
 export class IndianKanoonClient {
   async search(query: string) {
@@ -11,6 +12,11 @@ export class IndianKanoonClient {
         query
       )}&pagenum=0`;
 
+    logger.info(
+      { service: "IndianKanoonClient", method: "POST", url },
+      "→ IndianKanoonClient: sending POST request to Indian Kanoon Search API"
+    );
+
     const response = await fetch(url, {
       method: "POST",
 
@@ -21,8 +27,22 @@ export class IndianKanoonClient {
       },
     });
 
+    logger.info(
+      {
+        service: "IndianKanoonClient",
+        status: response.status,
+        statusText: response.statusText,
+      },
+      "← IndianKanoonClient: received HTTP response from Indian Kanoon"
+    );
+
     if (!response.ok) {
       const body = await response.text();
+
+      logger.error(
+        { service: "IndianKanoonClient", status: response.status, body },
+        "✗ IndianKanoonClient: non-OK response from Indian Kanoon"
+      );
 
       throw new Error(
         `Indian Kanoon Error ${response.status}\n${body}`

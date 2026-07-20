@@ -1,0 +1,554 @@
+
+ADITYA@DESKTOP-REUU696 MINGW64 ~/Desktop/semantic-search-mcp/onlySemanticSearch (main)
+$ bun run src/test-research.ts
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+[22:17:01.584] INFO (5176): → LegalResearchService: INPUT (user query from MCP tool)
+    service: "LegalResearchService"
+    input: "Someone forged my signature and sold my land without my knowledge:"
+[22:17:01.586] INFO (5176): → GeminiService: sending request to Google Gemini (legal keyword extraction)
+    service: "GeminiService"
+    model: "gemini-2.5-flash"
+[22:17:01.586] INFO (5176): → GeminiService: INPUT (user statement)
+    service: "GeminiService"
+    input: "Someone forged my signature and sold my land without my knowledge:"
+[22:17:10.619] INFO (5176): ← GeminiService: received raw response from Google Gemini
+    service: "GeminiService"
+    responsePreview: "```json\n{\n  \"keywords\": [\n    \"Forgery\",\n    \"Forged signature\",\n    \"False document\",\n    \"Valuable security\",\n    \"Cheating\",\n    \"Fraud\",\n    \"Dishonest inducement\",\n    \"Property transfer\",\n    \"Land sale\",\n    \"Sale deed\",\n    \"Unauthorized sale\",\n    \"Illegal transaction\",\n    \"Criminal conspiracy\",\n    \"Section 463 IPC\",\n    \"Section 464 IPC\",\n    \"Section 467 IPC\",\n    \"Section 471 IPC\",\n    \"Section 415 IPC\",\n    \"Section 420 IPC\",\n    \"Section 336 BNS\",\n    \"Section 337 BNS\",\n    \"Sect"
+[22:17:10.619] INFO (5176): ← GeminiService: OUTPUT (parsed legal keywords)
+    service: "GeminiService"
+    output: {
+      "keywords": [
+        "Forgery",
+        "Forged signature",
+        "False document",
+        "Valuable security",
+        "Cheating",
+        "Fraud",
+        "Dishonest inducement",
+        "Property transfer",
+        "Land sale",
+        "Sale deed",
+        "Unauthorized sale",
+        "Illegal transaction",
+        "Criminal conspiracy",
+        "Section 463 IPC",
+        "Section 464 IPC",
+        "Section 467 IPC",
+        "Section 471 IPC",
+        "Section 415 IPC",
+        "Section 420 IPC",
+        "Section 336 BNS",
+        "Section 337 BNS",
+        "Section 340 BNS",
+        "Section 344 BNS",
+        "Section 316 BNS",
+        "Section 318 BNS"
+      ],
+      "searchQuery": "forgery forged signature land property sale deed cheating fraud Section 467 Section 471 Section 420",
+      "reasoning": "The user's statement 'Someone forged my signature and sold my land without my knowledge' clearly indicates the legal concepts of forgery and cheating. The 'forged signature' directly points to offences under IPC Sections 463 (forgery), 464 (making a false document), 467 (forgery of valuable security, which a land sale deed is), and 471 (using a forged document as genuine). The act of selling land without knowledge and using a forged signature constitutes 'cheating' and 'fraud' by dishonestly inducing the transfer of property, covered by IPC Sections 415 and 420. The context is 'land' and 'property' sold via a 'sale deed'.",
+      "confidence": 0.98
+    }
+[22:17:10.619] INFO (5176): ↳ LegalResearchService: passing Gemini-derived searchQuery to Indian Kanoon
+    service: "LegalResearchService"
+    searchQuery: "forgery forged signature land property sale deed cheating fraud Section 467 Section 471 Section 420"
+[22:17:10.619] INFO (5176): → IndianKanoonService: INPUT (search query, derived from Gemini output)
+    service: "IndianKanoonService"
+    input: "forgery forged signature land property sale deed cheating fraud Section 467 Section 471 Section 420"
+[22:17:10.620] INFO (5176): → IndianKanoonClient: sending POST request to Indian Kanoon Search API
+    service: "IndianKanoonClient"
+    method: "POST"
+    url: "https://api.indiankanoon.org/search/?formInput=forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420&pagenum=0"
+{
+  "originalQuery": "Someone forged my signature and sold my land without my knowledge:",
+  "ai": {
+    "keywords": [
+      "Forgery",
+      "Forged signature",
+      "False document",
+      "Valuable security",
+      "Cheating",
+      "Fraud",
+      "Dishonest inducement",
+      "Property transfer",
+      "Land sale",
+      "Sale deed",
+      "Unauthorized sale",
+      "Illegal transaction",
+      "Criminal conspiracy",
+      "Section 463 IPC",
+      "Section 464 IPC",
+      "Section 467 IPC",
+      "Section 471 IPC",
+      "Section 415 IPC",
+      "Section 420 IPC",
+      "Section 336 BNS",
+      "Section 337 BNS",
+      "Section 340 BNS",
+      "Section 344 BNS",
+      "Section 316 BNS",
+      "Section 318 BNS"
+    ],
+    "searchQuery": "forgery forged signature land property sale deed cheating fraud Section 467 Section 471 Section 420",
+    "reasoning": "The user's statement 'Someone forged my signature and sold my land without my knowledge' clearly indicates the legal concepts of forgery and cheating. The 'forged signature' directly points to offences under IPC Sections 463 (forgery), 464 (making a false document), 467 (forgery of valuable security, which a land sale deed is), and 471 (using a forged document as genuine). The act of selling land without knowledge and using a forged signature constitutes 'cheating' and 'fraud' by dishonestly inducing the transfer of property, covered by IPC Sections 415 and 420. The context is 'land' and 'property' sold via a 'sale deed'.",
+    "confidence": 0.98
+  },
+  "results": {
+    "totalResults": "1 - 10 of 470",
+    "documents": [
+      {
+        "id": 132392566,
+        "title": "Central Bureau Of Investigation (Cbi) vs . on 3 December, 2013",
+        "court": "Delhi District Court",
+        "publishDate": "2013-12-03",
+        "headline": "Central Bureau Of Investigation (Cbi) vs . on 3 December, 2013 IN THE COURT OF SH"
+      },
+      {
+        "id": 755344,
+        "title": "Central Bureau Of Investigation, Bank ... vs Mulangi Krishnaswamy Ashok Kumar & ... on 16 March, 1999",
+        "court": "Bombay High Court",
+        "publishDate": "1999-03-16",
+        "citation": "1999(3)BOMCR189",
+        "headline": "Central Bureau Of Investigation, Bank ... vs Mulangi Krishnaswamy Ashok Kumar & ... on 16 March, 1999"
+      },
+      {
+        "id": 184961113,
+        "title": "Cbi vs Ajay Kumar Mahandiratta Etc. Judgement ... on 26 November, 2011",
+        "court": "Delhi District Court",
+        "publishDate": "2011-11-26",
+        "headline": "Cbi vs Ajay Kumar Mahandiratta Etc. Judgement ... on 26 November, 2011 CBI Vs Ajay Kumar"
+      },
+      {
+        "id": 72637987,
+        "title": "Uday Kumar Singh & Ors vs The State Of Bihar & Anr on 7 September, 2017",
+        "court": "Patna High Court",
+        "publishDate": "2017-09-07",
+        "headline": "Uday Kumar Singh & Ors vs The State Of Bihar & Anr on 7 September"
+      },
+      {
+        "id": 51617983,
+        "title": "Laxman Singh Negi vs State Of Haryana on 9 January, 2020",
+        "court": "Punjab-Haryana High Court",
+        "publishDate": "2020-01-09",
+        "citation": "AIRONLINE 2020 P AND H 987",
+        "headline": "Gupta. The petitioner has committed serious offences of cheating, fraud, forgery etc. to grab the property of the complainant and does not deserve the concession ... dated 01.05.2014 was registered under Sections 420 , 406 , 467 , 468 , 471 and 120-B of the IPC at Police Station Civil Lines, Gurugram"
+      },
+      {
+        "id": 44930886,
+        "title": "Cbi vs B. M. Sethi Etc. (Safdarjung C.G.H.S) on 13 October, 2025",
+        "court": "Delhi District Court",
+        "publishDate": "2025-10-13",
+        "headline": "Cbi vs B. M. Sethi Etc. (Safdarjung C.G.H.S) on 13 October, 2025"
+      },
+      {
+        "id": 111537632,
+        "title": "Cbi vs Phillip Toppo Etc on 17 December, 2024",
+        "court": "Delhi District Court",
+        "publishDate": "2024-12-17",
+        "headline": "Cbi vs Phillip Toppo Etc on 17 December, 2024 IN THE COURT OF SH. GAURAV"
+      },
+      {
+        "id": 89510942,
+        "title": "Judgment Cbi vs K.M. Singh Etc. 1 Cc No. 01/10 on 11 July, 2012",
+        "court": "Delhi District Court",
+        "publishDate": "2012-07-11",
+        "headline": "Judgment Cbi vs K.M. Singh Etc. 1 Cc No. 01/10 on 11 July"
+      },
+      {
+        "id": 7707064,
+        "title": "State vs Dewendra Pandey And Vivek Bhat on 19 July, 2025",
+        "court": "Delhi District Court",
+        "publishDate": "2025-07-19",
+        "headline": "State vs Dewendra Pandey And Vivek Bhat on 19 July, 2025 IN THE COURT OF"
+      },
+      {
+        "id": 409057,
+        "title": "Md.Ibrahim & Ors vs State Of Bihar & Anr on 4 September, 2009",
+        "court": "Supreme Court of India",
+        "publishDate": "2009-09-04",
+        "citation": "2010 AIR SCW 405",
+        "headline": "Md.Ibrahim & Ors vs State Of Bihar & Anr on 4 September, 2009 Equivalent"
+      }
+    ]
+  },
+  "metadata": {
+    "provider": "Indian Kanoon",
+    "model": "gemini-2.5-flash",
+    "executionTimeMs": 9248.72
+  }
+}
+[22:17:10.827] INFO (5176): ← IndianKanoonClient: received HTTP response from Indian Kanoon
+    service: "IndianKanoonClient"
+    status: 200
+    statusText: "OK"
+[22:17:10.828] INFO (5176): ← IndianKanoonService: received raw response from Indian Kanoon API
+    service: "IndianKanoonService"
+    raw: {
+      "categories": [
+        [
+          "Filter by AI Tags",
+          [
+            {
+              "value": "theft",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:theft"
+            },
+            {
+              "value": "forgery",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:forgery"
+            },
+            {
+              "value": "forged-document",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:forged-document"
+            },
+            {
+              "value": "will-forgery",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:will-forgery"
+            },
+            {
+              "value": "indian-penal-code",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:indian-penal-code"
+            },
+            {
+              "value": "power-high-court-for-quashing",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:power-high-court-for-quashing"
+            },
+            {
+              "value": "criminal-conspiracy",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:criminal-conspiracy"
+            },
+            {
+              "value": "making-a-false-document",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:making-a-false-document"
+            },
+            {
+              "value": "criminal-misconduct-by-public-servant",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:criminal-misconduct-by-public-servant"
+            },
+            {
+              "value": "criminal-misconduct",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+tag:criminal-misconduct"
+            }
+          ]
+        ],
+        [
+          "Related Queries",
+          [
+            {
+              "value": "forgery",
+              "formInput": "forgery"
+            },
+            {
+              "value": "\"cheating\" ",
+              "formInput": "%22cheating%22%20"
+            },
+            {
+              "value": "section 420",
+              "formInput": "section%20420"
+            },
+            {
+              "value": "\"false document\"",
+              "formInput": "%22false%20document%22"
+            },
+            {
+              "value": "forged documents",
+              "formInput": "forged%20documents"
+            },
+            {
+              "value": "false document",
+              "formInput": "false%20document"
+            },
+            {
+              "value": "section 420 ipc",
+              "formInput": "section%20420%20ipc"
+            },
+            {
+              "value": " 420 ipc",
+              "formInput": "%20420%20ipc"
+            },
+            {
+              "value": "making of false document  ",
+              "formInput": "making%20of%20false%20document%20%20"
+            },
+            {
+              "value": "making a false document",
+              "formInput": "making%20a%20false%20document"
+            }
+          ]
+        ],
+        [
+          "Document Types",
+          [
+            {
+              "value": "All",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420",
+              "selected": true
+            },
+          ]
+        ],
+        [
+          "Courts and Laws",
+          [
+            {
+              "value": "Delhi District Court",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+doctypes:delhidc",
+              "selected": false
+            },
+           
+          ]
+        ],
+        [
+          "Authors",
+          [
+            {
+              "value": "Maheshan Nagaprasanna",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+authorid:m-nagaprasanna"
+            },
+            {
+              "value": "Gita Gopi",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+authorid:g-gopi"
+            },
+            {
+              "value": "Sunil Kumar Awasthi",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+authorid:s-k-awasthi"
+            },
+           
+          ]
+        ],
+        [
+          "Bench",
+          [
+            {
+              "value": "Maheshan Nagaprasanna",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+benchid:m-nagaprasanna"
+            },
+          
+           
+         
+          ]
+        ],
+        [
+          "Years",
+          [
+            {
+              "value": "2025",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+year:2025"
+            },
+            {
+              "value": "2024",
+              "formInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420+year:2024"
+            },
+          ]
+        ]
+      ],
+      "docs": [
+        {
+          "tid": 132392566,
+          "catids": [
+            0,
+            23,
+            308,
+            10,
+            58
+          ],
+          "doctype": 10000,
+          "publishdate": "2013-12-03",
+          "authorid": null,
+          "bench": null,
+          "title": "Central Bureau Of Investigation (Cbi) vs . on 3 December, 2013",
+          "numcites": 41,
+          "numcitedby": 0,
+          "headline": " Central Bureau Of Investigation (Cbi) vs . on 3 December, 2013 \n\n IN   THE   COURT   OF   SH",
+          "docsize": 393179,
+          "fragment": true,
+          "docsource": "Delhi District Court"
+        },
+        {
+          "tid": 755344,
+          "catids": [
+            31,
+            0,
+            58,
+            176
+          ],
+          "doctype": 1004,
+          "publishdate": "1999-03-16",
+          "authorid": null,
+          "bench": null,
+          "title": "Central Bureau Of Investigation, Bank ... vs Mulangi Krishnaswamy Ashok Kumar & ... on 16 March, 1999",
+          "numcites": 69,
+          "numcitedby": 1,
+          "headline": " Central Bureau Of Investigation, Bank ... vs Mulangi Krishnaswamy Ashok Kumar &amp; ... on 16 March, 1999",
+          "docsize": 618172,
+          "fragment": true,
+          "docsource": "Bombay High Court",
+          "citation": "1999(3)BOMCR189"
+        },
+        {
+          "tid": 184961113,
+          "catids": [
+            10,
+            27,
+            28,
+            308,
+            0
+          ],
+          "doctype": 10000,
+          "publishdate": "2011-11-26",
+          "authorid": null,
+          "bench": null,
+          "title": "Cbi vs Ajay Kumar Mahandiratta Etc. Judgement ... on 26 November, 2011",
+          "numcites": 21,
+          "numcitedby": 0,
+          "headline": " Cbi vs Ajay Kumar Mahandiratta Etc. Judgement ... on 26 November, 2011 \n\n CBI Vs Ajay Kumar",          "docsize": 284568,
+          "fragment": true,
+          "docsource": "Delhi District Court"
+        },
+        {
+          "tid": 72637987,
+          "catids": [
+            23,
+            10,
+            28,
+            427,
+            27
+          ],
+          "doctype": 1022,
+          "publishdate": "2017-09-07",
+          "authorid": 1553,
+          "bench": [
+            1553
+          ],
+          "title": "Uday Kumar Singh & Ors vs The State Of Bihar & Anr on 7 September, 2017",
+          "numcites": 8,
+          "numcitedby": 1,
+          "headline": " Uday Kumar Singh &amp; Ors vs The State Of Bihar &amp; Anr on 7 September",
+          "docsize": 9085,
+          "fragment": true,
+          "docsource": "Patna High Court",
+          "author": "S Kumar",
+          "authorEncoded": "sanjay-kumar"
+        },
+        {
+          "tid": 51617983,
+          "catids": [
+            10,
+            28,
+            23,
+            27,
+            12
+          ],
+          "doctype": 1024,
+          "publishdate": "2020-01-09",
+          "authorid": null,
+          "bench": null,
+          "title": "Laxman Singh Negi vs State Of Haryana on 9 January, 2020",
+          "numcites": 12,
+          "numcitedby": 0,
+          "headline": "Gupta. The petitioner has committed\n\nserious offences of <b>cheating</b>, <b>fraud</b>, <b>forgery</b> etc. to grab the <b>property</b> of\n\nthe complainant and does not deserve the concession ... dated 01.05.2014 was registered under  <b>Sections</b> <b>420</b> ,  406 ,\n\n <b>467</b> ,  468 ,  <b>471</b>  and  120-B  of the IPC at Police Station Civil Lines,\n\nGurugram",
+          "docsize": 13148,
+          "fragment": true,
+          "docsource": "Punjab-Haryana High Court",
+          "citation": "AIRONLINE 2020 P AND H 987"
+        },
+        {
+          "tid": 44930886,
+          "catids": null,
+          "doctype": 10000,
+          "publishdate": "2025-10-13",
+          "authorid": null,
+          "bench": null,
+          "title": "Cbi vs B. M. Sethi Etc. (Safdarjung C.G.H.S) on 13 October, 2025",
+          "numcites": 208,
+          "numcitedby": 0,
+          "headline": " Cbi vs B. M. Sethi Etc. (Safdarjung C.G.H.S) on 13 October, 2025",
+          "docsize": 1323040,
+          "fragment": true,
+          "docsource": "Delhi District Court"
+        },
+        {
+          "tid": 111537632,
+          "catids": null,
+          "doctype": 10000,
+          "publishdate": "2024-12-17",
+          "authorid": null,
+          "bench": null,
+          "title": "Cbi vs Phillip Toppo Etc on 17 December, 2024",
+          "numcites": 118,
+          "numcitedby": 0,
+          "headline": " Cbi vs Phillip Toppo Etc on 17 December, 2024 \n\n          IN THE COURT OF SH. GAURAV",
+          "docsize": 979899,
+          "fragment": true,
+          "docsource": "Delhi District Court"
+        },
+        {
+          "tid": 89510942,
+          "catids": [
+            0,
+            7,
+            328,
+            28
+          ],
+          "doctype": 10000,
+          "publishdate": "2012-07-11",
+          "authorid": null,
+          "bench": null,
+          "title": "Judgment Cbi vs K.M. Singh Etc. 1 Cc No. 01/10 on 11 July, 2012",
+          "numcites": 40,
+          "numcitedby": 0,
+          "headline": " Judgment Cbi vs K.M. Singh Etc. 1 Cc No. 01/10 on 11 July",
+          "docsize": 305297,
+          "fragment": true,
+          "docsource": "Delhi District Court"
+        },
+        {
+          "tid": 7707064,
+          "catids": null,
+          "doctype": 10000,
+          "publishdate": "2025-07-19",
+          "authorid": null,
+          "bench": null,
+          "title": "State vs Dewendra Pandey And Vivek Bhat on 19 July, 2025",
+          "numcites": 57,
+          "numcitedby": 0,
+          "headline": " State vs Dewendra Pandey And Vivek Bhat on 19 July, 2025 \n\n       IN THE COURT OF",
+          "docsize": 268233,
+          "fragment": true,
+          "docsource": "Delhi District Court"
+        },
+        {
+          "tid": 409057,
+          "catids": [
+            28,
+            27,
+            5,
+            529,
+            10
+          ],
+          "doctype": 1000,
+          "publishdate": "2009-09-04",
+          "authorid": 1893,
+          "bench": [
+            1632,
+            1893
+          ],
+          "title": "Md.Ibrahim & Ors vs State Of Bihar & Anr on 4 September, 2009",
+          "numcites": 26,
+          "numcitedby": 1195,
+          "headline": " Md.Ibrahim &amp; Ors vs State Of Bihar &amp; Anr on 4 September, 2009 \n\n Equivalent",
+          "docsize": 29624,
+          "fragment": true,
+          "docsource": "Supreme Court of India",
+          "author": "R V Raveendran",
+          "authorEncoded": "r-v-raveendran",
+          "citation": "2010 AIR SCW 405"
+        }
+      ],
+      "found": "1 - 10 of 470",
+      "encodedformInput": "forgery%20forged%20signature%20land%20property%20sale%20deed%20cheating%20fraud%20Section%20467%20Section%20471%20Section%20420"
+    }
+[22:17:10.828] INFO (5176): ← IndianKanoonService: OUTPUT (mapped legal cases)
+    service: "IndianKanoonService"
+    documentCount: 10
+[22:17:10.828] INFO (5176): ← LegalResearchService: OUTPUT (assembled research result)
+    service: "LegalResearchService"
+    executionTimeMs: 9248.72
+    documentCount: 10

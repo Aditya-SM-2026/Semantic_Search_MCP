@@ -1,0 +1,31 @@
+# dependencies — installed inside the image from the lockfile
+node_modules
+
+# secrets — never bake credentials into an image; pass with `docker run -e`
+.env
+.env.*
+!.env.example
+
+# build artifacts / caches
+dist
+out
+*.tgz
+*.tsbuildinfo
+coverage
+*.lcov
+logs
+*.log
+
+# version control & editor cruft
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+
+# docker meta
+Dockerfile
+.dockerignore
+
+# scratch / manual test files
+src/test-research.ts

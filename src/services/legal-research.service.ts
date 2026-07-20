@@ -4,6 +4,7 @@ import { env } from "../config/env";
 import { GeminiService } from "./gemini.service";
 import { IndianKanoonService } from "./indian-kanoon.service";
 import type { LegalResearchResult } from "../types/legal-research";
+import { logger } from "../utils/logger";
 
 export class LegalResearchService {
   private gemini = new GeminiService();
@@ -12,13 +13,23 @@ export class LegalResearchService {
   async research(query: string): Promise<LegalResearchResult> {
     const start = performance.now();
 
+    logger.info(
+      { service: "LegalResearchService", input: query },
+      "→ LegalResearchService: INPUT (user query from MCP tool)"
+    );
+
     const ai = await this.gemini.extractLegalKeywords(query);
+
+    logger.info(
+      { service: "LegalResearchService", searchQuery: ai.searchQuery },
+      "↳ LegalResearchService: passing Gemini-derived searchQuery to Indian Kanoon"
+    );
 
     const results = await this.indianKanoon.search(ai.searchQuery);
 
     const end = performance.now();
 
-    return {
+    const result: LegalResearchResult = {
       originalQuery: query,
 
       ai,
@@ -31,5 +42,16 @@ export class LegalResearchService {
         executionTimeMs: Number((end - start).toFixed(2)),
       },
     };
+
+    logger.info(
+      {
+        service: "LegalResearchService",
+        executionTimeMs: result.metadata.executionTimeMs,
+        documentCount: results.documents.length,
+      },
+      "← LegalResearchService: OUTPUT (assembled research result)"
+    );
+
+    return result;
   }
 }

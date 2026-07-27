@@ -202,6 +202,66 @@ or
 bun run start
 ```
 
+Local helper scripts (moved out of `src/`):
+
+```bash
+bun run scripts/test-research.ts     # full pipeline end-to-end
+bun run scripts/test-cache-flow.ts    # cache miss -> store -> hit
+bun run scripts/test-vector.ts        # embedding dimension check
+bun run scripts/init-qdrant.ts        # one-off Qdrant collection creation
+```
+
+---
+
+# Deploying to AWS Lambda (auto-deploy on push)
+
+This server runs on AWS Lambda as a **container image** behind an **API Gateway
+HTTP API**, using **Qdrant Cloud** for the vector cache and **Gemini embeddings**
+on Lambda (local dev keeps the in-process HuggingFace model). Every `git push`
+to `main` rebuilds and redeploys the function via GitHub Actions + OIDC.
+
+The app runs unchanged behind the **AWS Lambda Web Adapter** — it keeps using
+the existing `Bun.serve()` HTTP transport; the adapter translates API Gateway
+events into localhost HTTP calls.
+
+```text
+git push (main)
+   │
+   ▼
+GitHub Actions (OIDC)
+   │  docker build -f Dockerfile.lambda
+   ▼
+Amazon ECR  ──►  aws lambda update-function-code
+                      │
+                      ▼
+            API Gateway HTTP API  ──►  /mcp  ──►  MCP clients
+```
+
+**Full step-by-step (Qdrant Cloud, ECR, Lambda, API Gateway, IAM OIDC role,
+GitHub secrets):** see [`docs/lambda-deploy.md`](docs/lambda-deploy.md).
+
+Key Lambda environment variables (see `.env.example` for the full list):
+
+```env
+MCP_TRANSPORT=http
+PORT=8000
+EMBEDDING_PROVIDER=gemini
+EMBEDDING_MODEL=text-embedding-004
+EMBEDDING_DIMENSION=768
+QDRANT_URL=<Qdrant Cloud url>
+QDRANT_API_KEY=<Qdrant Cloud key>
+GEMINI_API_KEY=<key>
+INDIAN_KANOON_API_KEY=<key>
+```
+
+> The `EMBEDDING_DIMENSION` must match the embedding model **and** the Qdrant
+> collection. Recreate the collection (`bun run scripts/init-qdrant.ts`) if you
+> switch embedding providers — Qdrant won't resize an existing collection.
+
+Local dev is unaffected: defaults keep `EMBEDDING_PROVIDER=local`,
+`MCP_TRANSPORT=stdio`, and `QDRANT_URL=http://localhost:6333`, so `bun run dev`
+and the MCP Inspector work exactly as before with no new env vars.
+
 ---
 
 # MCP Tool

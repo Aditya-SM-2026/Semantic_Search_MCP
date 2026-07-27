@@ -5,6 +5,9 @@ import type { LegalKeywordExtraction } from "../types/legal-keyword";
 import { parseGeminiJson } from "../utils/json";
 
 export class GeminiService {
+  /** Model id used for keyword extraction (reported in response metadata). */
+  readonly model = GEMINI_MODEL;
+
   async extractLegalKeywords(query: string): Promise<LegalKeywordExtraction> {
     const prompt = `
 ${LEGAL_KEYWORD_PROMPT}

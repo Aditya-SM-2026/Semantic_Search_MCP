@@ -1,0 +1,81 @@
+name: Deploy to AWS Lambda
+
+# Builds the container image, pushes it to ECR, and updates the Lambda function
+# function code on every push to main.
+#
+# Prerequisites (one-time AWS + GitHub setup — see docs/lambda-deploy.md):
+#   1. ECR repository:  semantic-search-mcp
+#   2. Lambda function: semantic-search-mcp (container image, pointing at ECR)
+#   3. IAM OIDC identity provider for github.com + a role the workflow assumes.
+#      Store the role ARN in the GitHub secret AWS_DEPLOY_ROLE_ARN.
+#   4. GitHub secrets:  AWS_DEPLOY_ROLE_ARN, AWS_REGION, ECR_REPO, LAMBDA_FUNCTION_NAME
+
+on:
+  push:
+    branches: [main]
+    # Don't run deploys for docs/markdown-only changes.
+    paths-ignore:
+      - "Features/**"
+      - "**/*.md"
+      - "scripts/**"
+
+  # Allow manual runs from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  id-token: write # OIDC to AWS
+  contents: read
+
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+
+jobs:
+  deploy:
+    name: Build, push, and update Lambda
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push image to ECR
+        env:
+          REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+          REPO: ${{ secrets.ECR_REPO }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            -f Dockerfile.lambda \
+            -t "$REGISTRY/$REPO:$IMAGE_TAG" \
+            -t "$REGISTRY/$REPO:latest" \
+            .
+
+          docker push "$REGISTRY/$REPO:$IMAGE_TAG"
+          docker push "$REGISTRY/$REPO:latest"
+
+          echo "image_uri=$REGISTRY/$REPO:$IMAGE_TAG" >> "$GITHUB_ENV"
+
+      - name: Update Lambda function code
+        env:
+          FUNCTION_NAME: ${{ secrets.LAMBDA_FUNCTION_NAME }}
+        run: |
+          aws lambda update-function-code \
+            --function-name "$FUNCTION_NAME" \
+            --image-uri "$IMAGE_URI"
+
+      - name: Wait for function update to finish
+        env:
+          FUNCTION_NAME: ${{ secrets.LAMBDA_FUNCTION_NAME }}
+        run: |
+          aws lambda wait function-updated --function-name "$FUNCTION_NAME"
+          echo "Lambda updated to $IMAGE_URI"

@@ -389,7 +389,7 @@ Multiple benchmark scenarios were executed to determine a practical threshold.
 
 The cache was validated using multiple paraphrased legal queries.
 
-Example:
+Example:    
 
 ```
 Someone stabbed my brother during a fight.

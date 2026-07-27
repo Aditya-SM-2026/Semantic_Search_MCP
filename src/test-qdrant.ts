@@ -1,6 +1,2 @@
-import { VectorCacheService } from "./services/vector-cache.service";
-
-
-const cache = new VectorCacheService();
-await cache.initialize();
-console.log("Done.");
+// Moved to scripts/test-qdrant.ts. Run:  bun run scripts/test-qdrant.ts
+export {};

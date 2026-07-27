@@ -1,11 +1,12 @@
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-
 import { env } from "./config/env";
+import { startHttpTransport } from "./transports/http.transport";
 import { logger } from "./utils/logger";
-import { mcpServer } from "./server/mcp.server";
+
 import { VectorCacheService } from "./services/vector-cache.service";
 
-// Register all tools
+import { startStdioTransport } from "./transports/stdio.transport";
+
+// Register tools
 import "./tools/search-legal-cases.tool";
 
 async function bootstrap() {
@@ -15,19 +16,25 @@ async function bootstrap() {
 
   logger.info(`Model: ${env.MODEL}`);
 
-  // Initialize Vector Cache
+  const isLambda = Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+  // On Lambda we run the HTTP transport behind the AWS Lambda Web Adapter,
+  // which bridges API Gateway events into localhost HTTP calls to this server.
+  // (MCP_TRANSPORT=aws-lambda is accepted as an alias of http for the Lambda path.)
+  const transport = isLambda
+    ? "http"
+    : env.MCP_TRANSPORT;
+
   const cache = new VectorCacheService();
 
   await cache.initialize();
 
-  logger.info("Vector Cache Initialized");
+  if (transport === "stdio") {
+    await startStdioTransport();
+  } else {
+    await startHttpTransport();
+  }
 
-  // Start MCP Server
-  const transport = new StdioServerTransport();
-
-  await mcpServer.connect(transport);
-
-  logger.info("MCP Server Connected");
   logger.info("Waiting for MCP requests...");
 }
 

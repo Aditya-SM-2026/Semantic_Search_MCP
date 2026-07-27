@@ -1,13 +1,2 @@
-import { EmbeddingService } from "./services/embedding.service";
-
-const embedding = new EmbeddingService();
-
-console.log("Generating embedding...\n");
-
-const vector = await embedding.embed(
-  "Someone stabbed my brother during a fight."
-);
-
-console.log("Dimension:", vector.length);
-
-console.log(vector.slice(0, 10));
+// Moved to scripts/test-vector.ts. Run:  bun run scripts/test-vector.ts
+export {};

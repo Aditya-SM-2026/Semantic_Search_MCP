@@ -1,8 +1,9 @@
 import { performance } from "node:perf_hooks";
 
 import { logger } from "../utils/logger";
-import { env } from "../config/env";
-import { GeminiService } from "./gemini.service";
+import { createLLMService } from "./llm.factory";
+import type { LegalKeywordService } from "./llm.factory";
+
 import { IndianKanoonService } from "./indian-kanoon.service";
 import { VectorCacheService } from "./vector-cache.service";
 
@@ -10,7 +11,8 @@ import type { CachedLegalSearch } from "../types/vector-cache";
 import type { LegalResearchResult } from "../types/legal-research";
 
 export class LegalResearchService {
-  private gemini = new GeminiService();
+  // Active LLM provider chosen via LLM_PROVIDER env (gemini | sharedllm).
+  private llm: LegalKeywordService = createLLMService();
 
   private indianKanoon = new IndianKanoonService();
 
@@ -40,6 +42,9 @@ export class LegalResearchService {
         metadata: {
           ...payload.response.metadata,
 
+          // Preserve the provider/model that originally produced this cache entry.
+          model: payload.response.metadata.model,
+
           cache: {
             hit: true,
             similarity: Number(cached.score.toFixed(3)),
@@ -58,7 +63,7 @@ export class LegalResearchService {
 
     const start = performance.now();
 
-    const ai = await this.gemini.extractLegalKeywords(query);
+    const ai = await this.llm.extractLegalKeywords(query);
 
     const results = await this.indianKanoon.search(ai.searchQuery);
 
@@ -73,7 +78,8 @@ export class LegalResearchService {
 
       metadata: {
         provider: "Indian Kanoon",
-        model: env.MODEL,
+        // Report the model that actually performed the extraction.
+        model: this.llm.model,
         executionTimeMs: Number((end - start).toFixed(2)),
 
         cache: {

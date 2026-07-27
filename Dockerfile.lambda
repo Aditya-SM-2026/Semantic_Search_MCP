@@ -1,0 +1,42 @@
+# Dockerfile.lambda — builds a container image for AWS Lambda.
+#
+# Deployment model: AWS Lambda Web Adapter.
+#   The app runs its existing Bun.serve() HTTP transport unchanged (src/index.ts),
+#   and the AWS Lambda Web Adapter binary bridges API Gateway events into
+#   localhost HTTP calls. No per-invocation handler, no TS compile step.
+#
+# Build:
+#   docker build -f Dockerfile.lambda -t semantic-search-mcp:latest .
+#
+# The Lambda function's handler should be left at its default; the adapter layer
+# takes care of invocation. Set CMD to the app and expose port 8000 (adapter default).
+
+# syntax=docker/dockerfile:1
+
+# Stage 1: copy the AWS Lambda Web Adapter binary out of its public image.
+FROM public.ecr.aws/awsguru/aws-lambda-adapter:0.9.0 AS adapter
+
+# Stage 2: the app image, with Bun.
+FROM oven/bun:1.2-slim
+
+WORKDIR /app
+
+# Production deps only (keeps the image lean for Lambda's 10GB image limit).
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
+
+# Application source.
+COPY tsconfig.json ./
+COPY src ./src
+
+# Bring in the Web Adapter binary — Lambda runs it as the bootstrap.
+COPY --from=adapter /opt/extensions/aws-lambda-adapter /opt/extensions/aws-lambda-adapter
+
+# The app listens on this port; the adapter proxies Lambda events to it.
+ENV HOST=0.0.0.0
+ENV PORT=8000
+ENV MCP_TRANSPORT=http
+EXPOSE 8000
+
+# Run the HTTP transport. The adapter handles Lambda <-> HTTP translation.
+CMD ["bun", "run", "src/index.ts"]

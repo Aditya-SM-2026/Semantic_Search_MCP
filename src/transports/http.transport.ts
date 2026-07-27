@@ -4,7 +4,8 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 
 import { env } from "../config/env";
 import { logger } from "../utils/logger";
-import { mcpServer } from "../server/mcp.server";
+import { createMcpServer, mcpServer } from "../server/mcp.server";
+import { registerSearchLegalCasesTool } from "../tools/search-legal-cases.tool";
 
 export async function startHttpTransport() {
   // Lambda instances aren't sticky, so a session id generated on one
@@ -12,11 +13,15 @@ export async function startHttpTransport() {
   // Locally (MCP Inspector etc.) keep stateful sessions.
   const isLambda = Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
 
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: isLambda ? undefined : () => randomUUID(),
-  });
+  const transport = isLambda
+    ? null
+    : new WebStandardStreamableHTTPServerTransport({
+        sessionIdGenerator: () => randomUUID(),
+      });
 
-  await mcpServer.connect(transport);
+  if (transport) {
+    await mcpServer.connect(transport);
+  }
 
   Bun.serve({
     hostname: env.HOST,
@@ -42,7 +47,19 @@ export async function startHttpTransport() {
 
       // MCP Endpoint
       if (url.pathname === "/mcp") {
-        return transport.handleRequest(request);
+        if (isLambda) {
+          const requestTransport = new WebStandardStreamableHTTPServerTransport({
+            sessionIdGenerator: undefined,
+          });
+          const requestServer = createMcpServer();
+
+          registerSearchLegalCasesTool(requestServer);
+          await requestServer.connect(requestTransport);
+
+          return requestTransport.handleRequest(request);
+        }
+
+        return transport!.handleRequest(request);
       }
 
       return new Response("Not Found", {

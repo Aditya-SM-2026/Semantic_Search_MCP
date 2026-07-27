@@ -63,7 +63,7 @@ jobs:
           docker push "$REGISTRY/$REPO:$IMAGE_TAG"
           docker push "$REGISTRY/$REPO:latest"
 
-          echo "image_uri=$REGISTRY/$REPO:$IMAGE_TAG" >> "$GITHUB_ENV"
+          echo "IMAGE_URI=$REGISTRY/$REPO:$IMAGE_TAG" >> "$GITHUB_ENV"
 
       - name: Update Lambda function code
         env:

@@ -30,7 +30,7 @@ COPY tsconfig.json ./
 COPY src ./src
 
 # Bring in the Web Adapter binary — Lambda runs it as the bootstrap.
-COPY --from=adapter /opt/extensions/aws-lambda-adapter /opt/extensions/aws-lambda-adapter
+COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
 
 # The app listens on this port; the adapter proxies Lambda events to it.
 ENV HOST=0.0.0.0

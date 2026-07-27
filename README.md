@@ -1,366 +1,221 @@
-# ⚖️ Semantic Legal Search MCP
+# Semantic Search MCP Server
 
-An AI-powered **Model Context Protocol (MCP) Server** that enables **semantic legal case search** over the **Indian Kanoon** database.
+Semantic Search MCP Server is a Bun + TypeScript Model Context Protocol server
+for semantic legal case search over Indian Kanoon.
 
-Instead of relying solely on keyword matching, this MCP understands natural language legal statements using **Google Gemini**, extracts the relevant legal concepts, IPC/BNS sections, legal doctrines, and search terms, then queries the **Indian Kanoon Search API** to return the most relevant case laws.
+It lets an MCP client ask legal questions in normal language, then uses an AI
+semantic layer to convert the question into legal keywords, statutory sections,
+doctrines, and an optimized Indian Kanoon search query. The server returns the
+matching case-law results in a structured MCP tool response.
 
----
+## What This Server Does
 
-## ✨ Features
-
-- 🔍 Semantic legal search using natural language
-- 🤖 AI-powered legal keyword extraction using Google Gemini
-- ⚖️ Automatic identification of IPC/BNS sections and legal concepts
-- 📚 Indian Kanoon Search API integration
-- 🧹 Clean, structured search results
-- 🚀 Built using Bun.js + TypeScript
-- 🔌 Fully compatible with the Model Context Protocol (MCP)
-- 🏗️ Clean service-based architecture
-
----
-
-# Problem Statement
-
-Indian Kanoon's Search API primarily performs **keyword-based search**.
-
-For example:
-
-> "I killed him while protecting myself."
-
-A keyword search may fail to retrieve the most relevant judgments because terms like:
-
-- Murder
-- Right of Private Defence
-- IPC Section 96
-- IPC Section 100
-
-are not explicitly present in the user's sentence.
-
-This project bridges that gap by introducing an AI semantic layer before performing the search.
-
----
-
-# How It Works
+The main MCP tool is:
 
 ```text
-Natural Language Query
-          │
-          ▼
-Google Gemini
-(Legal Intent Extraction)
-          │
-          ▼
-Legal Keywords
-+
-Optimized Search Query
-+
-Reasoning
-          │
-          ▼
-Indian Kanoon Search API
-          │
-          ▼
-Mapped Results
-          │
-          ▼
-MCP Response
+search_legal_cases
 ```
 
----
-
-# Example
-
-### User Input
+Example user query:
 
 ```text
-Someone forged my signature on my property papers.
+Someone forged my signature on property papers.
 ```
 
-### AI Extracts
+The server can infer legal concepts such as forgery, property fraud, relevant
+IPC/BNS sections, and document fraud terms even when the user does not know the
+legal wording.
+
+The response includes:
+
+- The original query
+- AI-extracted legal keywords
+- Optimized Indian Kanoon search query
+- AI reasoning and confidence
+- Matching Indian Kanoon documents
+- Execution metadata
+
+## Live Deployment
+
+The deployed MCP endpoint is:
+
+```text
+https://jupikir4de.execute-api.ap-south-2.amazonaws.com/mcp
+```
+
+Health check:
+
+```text
+https://jupikir4de.execute-api.ap-south-2.amazonaws.com/health
+```
+
+Detailed instructions for testing the deployed URL are in:
+
+```text
+DEPLOYED_MCP_USAGE.md
+```
+
+## How It Works
+
+```text
+User natural-language legal query
+        |
+        v
+MCP tool: search_legal_cases
+        |
+        v
+LegalResearchService
+        |
+        +--> Vector cache lookup in Qdrant
+        |
+        +--> Gemini legal keyword extraction
+        |
+        +--> Indian Kanoon Search API
+        |
+        +--> Result mapping and response formatting
+        |
+        v
+MCP response to client
+```
+
+## Semantic Cache With Qdrant
+
+The deployed Lambda is configured to use Qdrant Cloud as the vector store.
+
+When a query is processed, the server can store an embedding plus the response
+payload in Qdrant. Later, similar legal queries can be matched against that
+cache using cosine similarity. This helps reuse previous results for related
+queries instead of always recomputing the full pipeline.
+
+Important:
+
+- The embedding dimension must match the configured embedding model.
+- Qdrant collections cannot be resized in place.
+- If the embedding model changes, recreate the collection with the matching
+  dimension.
+
+## Tech Stack
+
+- Runtime: Bun
+- Language: TypeScript
+- Protocol: Model Context Protocol
+- MCP SDK: `@modelcontextprotocol/sdk`
+- LLM: Google Gemini or SharedLLM-compatible provider
+- Legal search provider: Indian Kanoon Search API
+- Vector store: Qdrant Cloud or local Qdrant
+- Validation: Zod
+- Logging: Pino
+- Deployment: AWS Lambda container image behind API Gateway HTTP API
+
+## Endpoints
+
+### `GET /`
+
+Basic root endpoint. Returns a plain text status message when the HTTP transport
+is running.
+
+### `GET /health`
+
+Health endpoint for deployment checks.
+
+Expected response:
 
 ```json
 {
-  "keywords": [
-    "forgery",
-    "Section 467 IPC",
-    "Section 471 IPC",
-    "property fraud"
-  ],
-  "searchQuery": "\"forged signature\" AND (\"property\" OR \"sale deed\")",
-  "confidence": 0.95
+  "status": "ok",
+  "service": "semantic-search-mcp"
 }
 ```
 
-### Indian Kanoon
+### `POST /mcp`
 
-Returns the most relevant legal cases using the generated search query.
+The Streamable HTTP MCP endpoint. MCP clients, MCP Inspector, Postman, or curl
+can use this endpoint with JSON-RPC MCP requests.
 
----
-
-# Project Structure
+Use this URL:
 
 ```text
-src
-│
-├── clients
-│   ├── gemini.client.ts
-│   └── indian-kanoon.client.ts
-│
-├── config
-│   └── env.ts
-│
-├── constants
-│   └── models.ts
-│
-├── mappers
-│   └── indian-kanoon.mapper.ts
-│
-├── prompts
-│   └── legal-keyword.prompt.ts
-│
-├── server
-│   └── mcp.server.ts
-│
-├── services
-│   ├── gemini.service.ts
-│   ├── indian-kanoon.service.ts
-│   └── legal-research.service.ts
-│
-├── tools
-│   └── search-legal-cases.tool.ts
-│
-├── types
-│   ├── indian-kanoon.ts
-│   ├── legal-keyword.ts
-│   └── legal-research.ts
-│
-├── utils
-│   ├── json.ts
-│   ├── logger.ts
-│   └── text.ts
-│
-└── index.ts
+https://jupikir4de.execute-api.ap-south-2.amazonaws.com/mcp
 ```
 
----
+## Local Development
 
-# Tech Stack
-
-- **Runtime:** Bun.js
-- **Language:** TypeScript
-- **Protocol:** Model Context Protocol (MCP)
-- **LLM:** Google Gemini
-- **Legal Search:** Indian Kanoon Search API
-- **Validation:** Zod
-- **Logging:** Pino
-
----
-
-# Installation
-
-Clone the repository.
-
-```bash
-git clone <repository-url>
-```
-
-```bash
-cd semantic-search-mcp
-```
-
-Install dependencies.
+Install dependencies:
 
 ```bash
 bun install
 ```
 
----
-
-# Environment Variables
-
-Create a `.env` file.
+Create `.env` from `.env.example` and set at least:
 
 ```env
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-
-INDIAN_KANOON_API_KEY=YOUR_INDIAN_KANOON_API_KEY
-
-MODEL=gemini-3.5-flash
+GEMINI_API_KEY=your_gemini_api_key
+INDIAN_KANOON_API_KEY=your_indian_kanoon_api_key
 ```
 
----
-
-# Running the MCP Server
+Run in local stdio mode:
 
 ```bash
 bun run dev
 ```
 
-or
+Run in local HTTP mode:
 
 ```bash
-bun run start
+MCP_TRANSPORT=http bun run dev
 ```
 
-Local helper scripts (moved out of `src/`):
+On Windows PowerShell:
+
+```powershell
+$env:MCP_TRANSPORT="http"
+bun run dev
+```
+
+## Useful Scripts
 
 ```bash
-bun run scripts/test-research.ts     # full pipeline end-to-end
-bun run scripts/test-cache-flow.ts    # cache miss -> store -> hit
-bun run scripts/test-vector.ts        # embedding dimension check
-bun run scripts/init-qdrant.ts        # one-off Qdrant collection creation
+bun run scripts/test-research.ts
+bun run scripts/test-cache-flow.ts
+bun run scripts/test-vector.ts
+bun run scripts/init-qdrant.ts
 ```
 
----
+## Deployment
 
-# Deploying to AWS Lambda (auto-deploy on push)
+The production deployment uses:
 
-This server runs on AWS Lambda as a **container image** behind an **API Gateway
-HTTP API**, using **Qdrant Cloud** for the vector cache and **Gemini embeddings**
-on Lambda (local dev keeps the in-process HuggingFace model). Every `git push`
-to `main` rebuilds and redeploys the function via GitHub Actions + OIDC.
+- AWS Lambda container image
+- AWS Lambda Web Adapter
+- Amazon ECR
+- API Gateway HTTP API
+- GitHub Actions deployment on push to `main`
 
-The app runs unchanged behind the **AWS Lambda Web Adapter** — it keeps using
-the existing `Bun.serve()` HTTP transport; the adapter translates API Gateway
-events into localhost HTTP calls.
+When code is pushed to `main`, GitHub Actions builds the Lambda image, pushes it
+to ECR, and updates the Lambda function. The public URL remains the same.
+
+More detailed AWS setup notes are in:
 
 ```text
-git push (main)
-   │
-   ▼
-GitHub Actions (OIDC)
-   │  docker build -f Dockerfile.lambda
-   ▼
-Amazon ECR  ──►  aws lambda update-function-code
-                      │
-                      ▼
-            API Gateway HTTP API  ──►  /mcp  ──►  MCP clients
+docs/lambda-deploy.md
 ```
 
-**Full step-by-step (Qdrant Cloud, ECR, Lambda, API Gateway, IAM OIDC role,
-GitHub secrets):** see [`docs/lambda-deploy.md`](docs/lambda-deploy.md).
+## Adding New MCP Tools
 
-Key Lambda environment variables (see `.env.example` for the full list):
+To add a new tool:
 
-```env
-MCP_TRANSPORT=http
-PORT=8000
-EMBEDDING_PROVIDER=gemini
-EMBEDDING_MODEL=text-embedding-004
-EMBEDDING_DIMENSION=768
-QDRANT_URL=<Qdrant Cloud url>
-QDRANT_API_KEY=<Qdrant Cloud key>
-GEMINI_API_KEY=<key>
-INDIAN_KANOON_API_KEY=<key>
-```
+1. Create the tool implementation under `src/tools`.
+2. Register the tool with the MCP server.
+3. Make sure it is imported during startup.
+4. Run TypeScript validation.
+5. Push to `main`.
 
-> The `EMBEDDING_DIMENSION` must match the embedding model **and** the Qdrant
-> collection. Recreate the collection (`bun run scripts/init-qdrant.ts`) if you
-> switch embedding providers — Qdrant won't resize an existing collection.
+After the GitHub Actions deployment succeeds, the new tool should appear from
+the same deployed `/mcp` URL when calling `tools/list`.
 
-Local dev is unaffected: defaults keep `EMBEDDING_PROVIDER=local`,
-`MCP_TRANSPORT=stdio`, and `QDRANT_URL=http://localhost:6333`, so `bun run dev`
-and the MCP Inspector work exactly as before with no new env vars.
+## Security Note
 
----
-
-# MCP Tool
-
-## `search_legal_cases`
-
-Performs semantic legal search using natural language.
-
-### Input
-
-```text
-Someone stabbed my brother during a fight.
-```
-
-### Output
-
-The MCP returns:
-
-- Original user query
-- AI extracted legal keywords
-- Optimized search query
-- AI reasoning
-- Confidence score
-- Matching Indian Kanoon cases
-- Execution metadata
-
----
-
-# Sample Response
-
-```json
-{
-  "originalQuery": "Someone stabbed my brother during a fight.",
-  "ai": {
-    "keywords": [
-      "stabbing",
-      "dangerous weapon",
-      "Section 324 IPC",
-      "Section 326 IPC",
-      "Section 307 IPC"
-    ],
-    "searchQuery": "stabbing \"dangerous weapon\" (\"Section 324\" OR \"Section 326\")",
-    "reasoning": "...",
-    "confidence": 0.95
-  },
-  "results": {
-    "totalResults": "1 - 10 of 13",
-    "documents": [
-      {
-        "id": 780595,
-        "title": "Rajvir And Anr. vs State",
-        "court": "Delhi High Court",
-        "publishDate": "2005-01-04"
-      }
-    ]
-  },
-  "metadata": {
-    "provider": "Indian Kanoon",
-    "model": "gemini-3.5-flash",
-    "executionTimeMs": 3021.12
-  }
-}
-```
-
----
-
-# Architecture
-
-```text
-                    MCP Tool
-                        │
-                        ▼
-            LegalResearchService
-              ┌─────────┴─────────┐
-              ▼                   ▼
-      GeminiService      IndianKanoonService
-              │                   │
-              ▼                   ▼
-      Google Gemini      Indian Kanoon API
-```
-
----
-
-# Why Semantic Search?
-
-Traditional keyword search requires users to know legal terminology.
-
-For example:
-
-```text
-"I killed him while protecting myself."
-```
-
-A keyword search may miss relevant precedents because words like **Murder**, **Right of Private Defence**, or **IPC Section 100** are not explicitly mentioned.
-
-This MCP first understands the legal intent using AI, then generates optimized legal search terms before querying Indian Kanoon, significantly improving the relevance of search results.
-
----
-
-# License
-
-This project is licensed under the **MIT License**.
+The current deployed API Gateway endpoint is public. Anyone with the URL can
+invoke the MCP tools and may consume configured Gemini, Indian Kanoon, and
+Qdrant usage. Add authentication or an API Gateway authorizer before sharing it
+widely.

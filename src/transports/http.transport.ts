@@ -40,7 +40,7 @@ export async function startHttpTransport() {
 
       // Root Endpoint
       if (request.method === "GET" && url.pathname === "/") {
-        return new Response("Semantic Search MCP is Running", {
+        return new Response("Semantic Search MCP is Running , Embedding model changed ", {
           status: 200,
         });
       }

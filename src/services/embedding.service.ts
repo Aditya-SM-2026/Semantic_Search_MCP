@@ -1,8 +1,12 @@
-import { pipeline } from "@huggingface/transformers";
+import { env as transformersEnv, pipeline } from "@huggingface/transformers";
 
 import { geminiClient } from "../clients/gemini.client";
 import { env } from "../config/env";
 import { logger } from "../utils/logger";
+
+if (process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  transformersEnv.cacheDir = "/tmp/huggingface-transformers-cache";
+}
 
 // The pipeline() union return type is not directly callable across all members;
 // narrow to just the feature-extraction call signature we use.

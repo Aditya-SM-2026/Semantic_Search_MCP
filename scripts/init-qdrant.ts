@@ -6,15 +6,23 @@
 //
 //   bun run scripts/init-qdrant.ts
 //
+// If the collection already exists with the wrong dimension, add --force to
+// delete and recreate it (useful when AWS Lambda env vars are the source of
+// truth and the collection was previously created with the wrong size):
+//
+//   bun run scripts/init-qdrant.ts --force
+//
 import { env } from "../src/config/env";
 import { qdrant } from "../src/clients/qdrant.client";
 
 const collection = env.VECTOR_COLLECTION;
+const forceRecreate = process.argv.includes("--force");
 
 console.log(`Qdrant URL: ${env.QDRANT_URL}`);
 console.log(`Collection: ${collection}`);
 console.log(`Embedding provider: ${env.EMBEDDING_PROVIDER}`);
 console.log(`Vector dimension: ${env.EMBEDDING_DIMENSION}`);
+console.log(`Force recreate: ${forceRecreate}`);
 
 const collections = await qdrant.getCollections();
 
@@ -30,20 +38,33 @@ if (exists) {
     console.warn(
       `\nWARNING: existing collection has dimension ${size} but ` +
         `EMBEDDING_DIMENSION=${env.EMBEDDING_DIMENSION}. ` +
-        `Recreate the collection if you switched embedding providers.\n`,
+        `AWS Lambda env vars are the source of truth for this project.`,
     );
+
+    if (forceRecreate) {
+      console.warn(
+        `Deleting collection "${collection}" so it can be recreated at dimension ${env.EMBEDDING_DIMENSION}...`,
+      );
+      await qdrant.deleteCollection(collection);
+      console.log(`Collection "${collection}" deleted.`);
+    } else {
+      console.log(
+        `Run with --force to recreate the collection at dimension ${env.EMBEDDING_DIMENSION}.`,
+      );
+      process.exit(1);
+    }
   } else {
     console.log(`Collection already exists (dimension ${size}). Nothing to do.`);
+    process.exit(0);
   }
-} else {
-  await qdrant.createCollection(collection, {
-    vectors: {
-      size: env.EMBEDDING_DIMENSION,
-      distance: "Cosine",
-    },
-  });
-
-  console.log(`\nCollection "${collection}" created.`);
 }
 
+await qdrant.createCollection(collection, {
+  vectors: {
+    size: env.EMBEDDING_DIMENSION,
+    distance: "Cosine",
+  },
+});
+
+console.log(`\nCollection "${collection}" created at dimension ${env.EMBEDDING_DIMENSION}.`);
 process.exit(0);

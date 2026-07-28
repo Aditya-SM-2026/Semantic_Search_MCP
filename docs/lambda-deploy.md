@@ -34,7 +34,7 @@ events into localhost HTTP calls.
    # with env set:
    #   QDRANT_URL=<cluster url>
    #   QDRANT_API_KEY=<key>
-   #   VECTOR_COLLECTION=legal_cases
+   #   VECTOR_COLLECTION=legal_cases_gemini
    #   EMBEDDING_PROVIDER=gemini
    #   EMBEDDING_MODEL=gemini-embedding-001
    #   EMBEDDING_DIMENSION=3072
@@ -46,6 +46,13 @@ events into localhost HTTP calls.
 
    If you ever switch embedding providers, **recreate the collection** (delete +
    re-run the script) — Qdrant won't resize an existing collection.
+
+   If a collection already exists with the wrong dimension, use `--force` to
+   recreate it:
+
+   ```bash
+   bun run scripts/init-qdrant.ts --force
+   ```
 
 ---
 
@@ -85,7 +92,7 @@ aws lambda create-function \
     EMBEDDING_PROVIDER=gemini,
     EMBEDDING_MODEL=gemini-embedding-001,
     EMBEDDING_DIMENSION=3072,
-    VECTOR_COLLECTION=legal_cases,
+    VECTOR_COLLECTION=legal_cases_gemini,
     CACHE_SIMILARITY_THRESHOLD=0.85,
     LLM_PROVIDER=gemini,
     MODEL=gemini-2.5-flash

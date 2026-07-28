@@ -87,12 +87,40 @@ export class VectorCacheService {
   async search(query: string) {
     const vector = await this.embedding.embed(query);
 
-    return await qdrant.search(env.VECTOR_COLLECTION, {
-      vector,
-      limit: 5,
-      with_payload: true,
-      with_vector: false,
-    });
+    try {
+      return await qdrant.search(env.VECTOR_COLLECTION, {
+        vector,
+        limit: 5,
+        with_payload: true,
+        with_vector: false,
+      });
+    } catch (error) {
+      const message = (error as Error).message ?? "";
+
+      // Qdrant rejects vectors whose dimension does not match the collection.
+      // Detect this and log the mismatch clearly so the fix is obvious.
+      if (message.includes("Vector dimension error")) {
+        const collectionInfo = await qdrant
+          .getCollection(env.VECTOR_COLLECTION)
+          .catch(() => null);
+
+        const actualSize = (collectionInfo as { vectors?: { size?: number } } | null)
+          ?.vectors?.size;
+
+        logger.error(
+          {
+            collection: env.VECTOR_COLLECTION,
+            configuredDimension: env.EMBEDDING_DIMENSION,
+            actualCollectionDimension: actualSize ?? "unknown",
+            embeddingModel: env.EMBEDDING_MODEL,
+            embeddingProvider: env.EMBEDDING_PROVIDER,
+          },
+          "Qdrant vector dimension mismatch. The configured EMBEDDING_DIMENSION does not match the Qdrant collection size. Recreate the collection with bun run scripts/init-qdrant.ts --force",
+        );
+      }
+
+      throw error;
+    }
   }
 
   async findSimilar(query: string) {

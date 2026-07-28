@@ -14,6 +14,10 @@ export class SharedLLMService {
   async extractLegalKeywords(
     query: string,
   ): Promise<LegalKeywordExtraction> {
+    if (!sharedLLMClient) {
+      throw new Error("SharedLLM client is unavailable because SHAREDLLM_KEY is missing.");
+    }
+
     const prompt = `
 ${LEGAL_KEYWORD_PROMPT}
 

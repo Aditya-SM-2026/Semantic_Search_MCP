@@ -15,6 +15,28 @@ type FeatureExtractionFn = (
   options: { pooling: "mean"; normalize: boolean },
 ) => Promise<{ data: unknown }>;
 
+export type GeminiEmbeddingResolution = {
+  model: string;
+  dimension: number;
+};
+
+export function resolveGeminiEmbeddingConfig(
+  configuredModel: string,
+  configuredDimension: number,
+): GeminiEmbeddingResolution {
+  if (configuredModel === "text-embedding-004") {
+    return {
+      model: "gemini-embedding-001",
+      dimension: 3072,
+    };
+  }
+
+  return {
+    model: configuredModel,
+    dimension: configuredDimension,
+  };
+}
+
 /**
  * Produces a normalized embedding vector for a piece of text.
  *
@@ -22,7 +44,7 @@ type FeatureExtractionFn = (
  *   - "local"  : runs a HuggingFace ONNX feature-extraction pipeline in-process.
  *                Default for local dev (no network, 384 dims with all-MiniLM-L6-v2).
  *   - "gemini" : calls Google Gemini's embeddings API. Recommended for Lambda
- *                (small package, fast cold start, ~768 dims with text-embedding-004).
+ *                (small package, fast cold start, 3072 dims with gemini-embedding-001).
  *
  * The vector dimension MUST match the Qdrant collection size (EMBEDDING_DIMENSION).
  */
@@ -61,11 +83,21 @@ export class EmbeddingService {
   }
 
   private async embedWithGemini(text: string): Promise<number[]> {
+    if (!geminiClient) {
+      throw new Error("Gemini client is unavailable because GEMINI_API_KEY is missing.");
+    }
+
+    const { model, dimension } = resolveGeminiEmbeddingConfig(
+      env.EMBEDDING_MODEL,
+      env.EMBEDDING_DIMENSION,
+    );
+
     const response = await geminiClient.models.embedContent({
-      model: env.EMBEDDING_MODEL,
+      model,
       contents: text,
       config: {
         taskType: "RETRIEVAL_QUERY",
+        outputDimensionality: dimension,
       },
     });
 

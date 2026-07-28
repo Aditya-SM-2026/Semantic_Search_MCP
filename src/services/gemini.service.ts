@@ -9,6 +9,10 @@ export class GeminiService {
   readonly model = GEMINI_MODEL;
 
   async extractLegalKeywords(query: string): Promise<LegalKeywordExtraction> {
+    if (!geminiClient) {
+      throw new Error("Gemini client is unavailable because GEMINI_API_KEY is missing.");
+    }
+
     const prompt = `
 ${LEGAL_KEYWORD_PROMPT}
 

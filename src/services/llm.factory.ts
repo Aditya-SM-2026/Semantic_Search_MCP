@@ -1,6 +1,5 @@
 import { env } from "../config/env";
 import { GeminiService } from "./gemini.service";
-import { SharedLLMService } from "./sharedllm.service";
 import type { LegalKeywordExtraction } from "../types/legal-keyword";
 
 /**
@@ -16,18 +15,8 @@ export interface LegalKeywordService {
 
 /**
  * Returns the active LLM provider based on `LLM_PROVIDER`.
- *   "gemini"    -> Google Gemini (default)
- *   "sharedllm" -> OpenAI-compatible endpoint
- *
- * Both implement LegalKeywordService, so callers never branch.
+ * Only Gemini is supported in the current runtime.
  */
 export function createLLMService(): LegalKeywordService {
-  switch (env.LLM_PROVIDER) {
-    case "sharedllm":
-      return new SharedLLMService();
-
-    case "gemini":
-    default:
-      return new GeminiService();
-  }
+  return new GeminiService();
 }

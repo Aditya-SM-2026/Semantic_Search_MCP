@@ -36,12 +36,12 @@ events into localhost HTTP calls.
    #   QDRANT_API_KEY=<key>
    #   VECTOR_COLLECTION=legal_cases
    #   EMBEDDING_PROVIDER=gemini
-   #   EMBEDDING_MODEL=text-embedding-004
-   #   EMBEDDING_DIMENSION=768
+   #   EMBEDDING_MODEL=gemini-embedding-001
+   #   EMBEDDING_DIMENSION=3072
    ```
 
    **Important:** `EMBEDDING_DIMENSION` MUST match the model:
-   - `text-embedding-004` → 768
+   - `gemini-embedding-001` → 3072
    - `Xenova/all-MiniLM-L6-v2` (local) → 384
 
    If you ever switch embedding providers, **recreate the collection** (delete +
@@ -83,8 +83,8 @@ aws lambda create-function \
     QDRANT_API_KEY=...,
     MCP_TRANSPORT=http,
     EMBEDDING_PROVIDER=gemini,
-    EMBEDDING_MODEL=text-embedding-004,
-    EMBEDDING_DIMENSION=768,
+    EMBEDDING_MODEL=gemini-embedding-001,
+    EMBEDDING_DIMENSION=3072,
     VECTOR_COLLECTION=legal_cases,
     CACHE_SIMILARITY_THRESHOLD=0.85,
     LLM_PROVIDER=gemini,

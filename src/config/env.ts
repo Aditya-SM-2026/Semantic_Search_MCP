@@ -3,6 +3,14 @@ import { z } from "zod";
 
 config();
 
+const defaultEmbeddingProvider = process.env.EMBEDDING_PROVIDER ?? "local";
+const defaultEmbeddingModel =
+  defaultEmbeddingProvider === "gemini"
+    ? "gemini-embedding-001"
+    : "Xenova/all-MiniLM-L6-v2";
+const defaultEmbeddingDimension =
+  defaultEmbeddingProvider === "gemini" ? 3072 : 384;
+
 const EnvSchema = z.object({
   // --- LLM provider (keyword extraction) ---
   GEMINI_API_KEY: z.string().default(""),
@@ -30,16 +38,16 @@ const EnvSchema = z.object({
 
   // Model id used by the active embedding provider.
   // local: a HuggingFace ONNX model name (default all-MiniLM-L6-v2 -> 384 dims)
-  // gemini: a Gemini embeddings model id (e.g. text-embedding-004 -> 768 dims)
+  // gemini: a Gemini embeddings model id (e.g. gemini-embedding-001 -> 3072 dims)
   EMBEDDING_MODEL: z
     .string()
     .min(1)
-    .default("Xenova/all-MiniLM-L6-v2"),
+    .default(defaultEmbeddingModel),
 
   // The dimension MUST match the chosen embedding model + the Qdrant collection.
   // local HF model (all-MiniLM-L6-v2 etc.) = 384
-  // Gemini text-embedding-004 = 768
-  EMBEDDING_DIMENSION: z.coerce.number().int().positive().default(384),
+  // Gemini gemini-embedding-001 = 3072
+  EMBEDDING_DIMENSION: z.coerce.number().int().positive().default(defaultEmbeddingDimension),
 
   // --- Vector store (Qdrant) ---
   // Default to the local docker instance so importing env never crashes locally.

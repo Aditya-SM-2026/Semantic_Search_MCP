@@ -2,10 +2,11 @@ import { performance } from "node:perf_hooks";
 
 import { logger } from "../utils/logger";
 import { createLLMService } from "./llm.factory";
-import type { LegalKeywordService } from "./llm.factory";
+import type { LegalKeywordService } from "./sharedllm.service";
 
 import { IndianKanoonService } from "./indian-kanoon.service";
 import { VectorCacheService } from "./vector-cache.service";
+import { extractSectionsFromDocuments } from "../utils/section-extractor";
 
 import type { CachedLegalSearch } from "../types/vector-cache";
 import type { LegalResearchResult } from "../types/legal-research";
@@ -63,18 +64,48 @@ export class LegalResearchService {
 
     const start = performance.now();
 
+    // --- Step 1: Gemini extracts keywords (no section numbers in searchQuery) ---
     const ai = await this.llm.extractLegalKeywords(query);
 
-    const results = await this.indianKanoon.search(ai.searchQuery);
+    // --- Step 2: First Indian Kanoon pass with keywords only ---
+    const firstPassResults = await this.indianKanoon.search(ai.searchQuery);
+
+    // --- Step 3: Extract sections from real case headlines ---
+    const extractedSections = extractSectionsFromDocuments(
+      firstPassResults.documents,
+    );
+
+    // --- Step 4: Second Indian Kanoon pass with enriched query (keywords + real sections) ---
+    let finalResults = firstPassResults;
+    let enrichedQuery = ai.searchQuery;
+
+    if (extractedSections.length > 0 && firstPassResults.documents.length > 0) {
+      enrichedQuery = `${ai.searchQuery} ${extractedSections.join(" ")}`;
+
+      logger.info({
+        event: "SECOND_PASS_SEARCH",
+        extractedSections,
+        enrichedQuery,
+        firstPassDocumentCount: firstPassResults.documents.length,
+      });
+
+      finalResults = await this.indianKanoon.search(enrichedQuery);
+    }
 
     const end = performance.now();
+
+    // Update the searchQuery in the AI response to reflect what was actually searched
+    const aiWithEnrichedQuery = {
+      ...ai,
+      searchQuery: enrichedQuery,
+    };
 
     const response: LegalResearchResult = {
       originalQuery: query,
 
-      ai,
+      ai: aiWithEnrichedQuery,
 
-      results,
+      results: finalResults,
 
       metadata: {
         provider: "Indian Kanoon",
@@ -88,13 +119,15 @@ export class LegalResearchService {
       },
     };
 
+    // Cache the final (second pass) results
     await this.cache.store(query, response);
 
     logger.info({
       event: "CACHE_STORE",
       query,
-      totalResults: results.documents.length,
-      searchQuery: ai.searchQuery,
+      totalResults: finalResults.documents.length,
+      searchQuery: enrichedQuery,
+      extractedSections,
     });
 
     return response;

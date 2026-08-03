@@ -38,7 +38,7 @@ For searchQuery:
 - Do NOT repeat similar keywords.
 - Keep the searchQuery natural and concise.
 - Prefer words and phrases commonly found in Indian judgments.
-- Include important IPC/BNS section numbers only when they genuinely improve retrieval.
+- IMPORTANT: Do NOT include any IPC/BNS/CrPC/BNSS section numbers in searchQuery. Only use plain legal keywords and terms.
 
 Example:
 
@@ -46,19 +46,19 @@ User:
 "Someone forged my signature and sold my land."
 
 Good searchQuery:
-forgery forged signature property sale deed land Section 467 Section 471 Section 420
+forgery forged signature property sale deed land
 
 User:
 "I killed him while protecting myself."
 
 Good searchQuery:
-murder self defence private defence culpable homicide Section 96 Section 100 Section 302
+murder self defence private defence culpable homicide
 
 User:
 "Someone transferred money from my bank account without my permission."
 
 Good searchQuery:
-bank fraud cyber fraud unauthorized transaction identity theft internet banking Section 66C Section 66D Section 420
+bank fraud cyber fraud unauthorized transaction identity theft internet banking
 
 Return ONLY this JSON:
 

@@ -7,7 +7,18 @@ import { parseGeminiJson } from "../utils/json";
 
 import { env } from "../config/env";
 
-export class SharedLLMService {
+/**
+ * Common surface every legal-keyword extraction provider implements.
+ * Lets the research layer stay provider-agnostic.
+ */
+export interface LegalKeywordService {
+  /** Model id used for extraction (surfaced in response metadata). */
+  readonly model: string;
+
+  extractLegalKeywords(query: string): Promise<LegalKeywordExtraction>;
+}
+
+export class SharedLLMService implements LegalKeywordService {
   /** Model id used for keyword extraction (reported in response metadata). */
   readonly model = env.SHAREDLLM_MODEL;
 
@@ -15,7 +26,9 @@ export class SharedLLMService {
     query: string,
   ): Promise<LegalKeywordExtraction> {
     if (!sharedLLMClient) {
-      throw new Error("SharedLLM client is unavailable because SHAREDLLM_KEY is missing.");
+      throw new Error(
+        "SharedLLM client is unavailable because SHAREDLLM_KEY is missing.",
+      );
     }
 
     const prompt = `

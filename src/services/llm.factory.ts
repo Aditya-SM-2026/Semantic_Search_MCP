@@ -1,22 +1,20 @@
 import { env } from "../config/env";
 import { GeminiService } from "./gemini.service";
-import type { LegalKeywordExtraction } from "../types/legal-keyword";
+import { SharedLLMService } from "./sharedllm.service";
+import type { LegalKeywordService } from "./sharedllm.service";
 
-/**
- * Common surface every legal-keyword extraction provider implements.
- * Lets the research layer stay provider-agnostic.
- */
-export interface LegalKeywordService {
-  /** Model id used for extraction (surfaced in response metadata). */
-  readonly model: string;
-
-  extractLegalKeywords(query: string): Promise<LegalKeywordExtraction>;
-}
+export type { LegalKeywordService };
 
 /**
  * Returns the active LLM provider based on `LLM_PROVIDER`.
- * Only Gemini is supported in the current runtime.
+ * Switching providers requires no code changes — only the env var:
+ *   LLM_PROVIDER=gemini      -> Google Gemini via @google/genai
+ *   LLM_PROVIDER=sharedllm   -> OpenAI-compatible SharedLLM gateway
  */
 export function createLLMService(): LegalKeywordService {
+  if (env.LLM_PROVIDER === "sharedllm") {
+    return new SharedLLMService();
+  }
+
   return new GeminiService();
 }
